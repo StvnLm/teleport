@@ -27,6 +27,7 @@ import (
 	"time"
 
 	"github.com/go-logr/logr"
+	"k8s.io/client-go/discovery"
 	// Import all Kubernetes client auth plugins (e.g. Azure, GCP, OIDC, etc.)
 	// to ensure that exec-entrypoint and run can make use of them.
 	_ "k8s.io/client-go/plugin/pkg/client/auth"
@@ -104,7 +105,13 @@ func main() {
 		setupLog.Error(err, "error waiting the teleport client")
 	}
 
-	mgr, err := ctrl.NewManager(ctrl.GetConfigOrDie(), ctrl.Options{
+	kubeClientConfig := ctrl.GetConfigOrDie()
+	discoveryClient, err := discovery.NewDiscoveryClientForConfig(kubeClientConfig)
+	if err != nil {
+		setupLog.Error(err, "unable to create kubernetes client")
+	}
+
+	mgr, err := ctrl.NewManager(kubeClientConfig, ctrl.Options{
 		Scheme: scheme,
 		Metrics: metricsserver.Options{
 			BindAddress: config.metricsAddr,
@@ -140,7 +147,7 @@ func main() {
 			KubeClient:     mgr.GetClient(),
 			Scoped:         config.scoped,
 			Features:       pong.ServerFeatures,
-		}, mgr); err != nil {
+		}, mgr, discoveryClient); err != nil {
 		setupLog.Error(err, "failed to setup controllers")
 		os.Exit(1)
 	}

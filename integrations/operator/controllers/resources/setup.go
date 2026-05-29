@@ -19,11 +19,13 @@
 package resources
 
 import (
-	"context"
+	"slices"
 
 	"github.com/go-logr/logr"
 	"github.com/gravitational/trace"
-	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/client-go/discovery"
 	kclient "sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 
@@ -75,8 +77,8 @@ var supportedReconcilers = []ReconcilerFactory{
 // - its CRD exists in the clusters (supports a newer operator running against odler CRDs)
 // - the operator is not running in scoped mode OR the operator is in scoped mode and the reconciler is scoped.
 // - the reconciler support the cluster features (e.g. don't start a enterprise reconciler against an OSS cluster)
-func SetupAllControllers(config Config, mgr manager.Manager) error {
-	reconcilers, err := filterEnabledReconcilers(config, supportedReconcilers)
+func SetupAllControllers(config Config, mgr manager.Manager, discoveryClient discovery.DiscoveryInterface) error {
+	reconcilers, err := filterEnabledReconcilers(config, supportedReconcilers, discoveryClient)
 	if err != nil {
 		return trace.Wrap(err)
 	}
@@ -112,33 +114,67 @@ type Config struct {
 	Features *proto.Features
 }
 
-func filterEnabledReconcilers(c Config, reconcilers []ReconcilerFactory) ([]controllers.Reconciler, error) {
-	// list CRDs deployed in the cluster
-	var existingCRDs apiextv1.CustomResourceDefinitionList
-	if err := c.KubeClient.List(context.TODO(), &existingCRDs); err != nil {
-		return nil, trace.Wrap(err, "listing existing CRDs")
+// gvkCache is a minimal opportunistic cache around the [discovery.DiscoveryInterface]
+// so we don't query the entire GV for every GVK we want to check.
+// This cache is not safe for concurrent access.
+// Note: it is intentional to not use [discovery.CachedDiscoveryInterface] because the default
+// cached implementation caches on the filesystem, and the memory implementation is not lazy
+// and resolves every GVK on startup, doing potentially hundreds of calls.
+// The RESTMapper is also not a good fit as it caches by GK and not by GV.
+type gvkCache struct {
+	cache map[schema.GroupVersion][]string
+	clt   discovery.DiscoveryInterface
+}
+
+// lookupGVK checks if the GVK is supported by the cluster.
+func (c *gvkCache) lookupGVK(gvk schema.GroupVersionKind) (bool, error) {
+	gv := gvk.GroupVersion()
+	if cached, ok := c.cache[gv]; ok {
+		return slices.Contains(cached, gvk.Kind), nil
+	}
+	resp, err := c.clt.ServerResourcesForGroupVersion(gv.String())
+	if err != nil {
+		// GV not found, we cache the empty GVK list.
+		if apierrors.IsNotFound(err) {
+			c.cache[gv] = make([]string, 0)
+			return false, nil
+		}
+		return false, trace.Wrap(err, "looking up resources for GroupVersion %s", gv.String())
+	}
+	// GV found, we cache the GVKs.
+	kinds := make([]string, len(resp.APIResources))
+	for i, r := range resp.APIResources {
+		kinds[i] = r.Kind
+	}
+	c.cache[gv] = kinds
+	return slices.Contains(c.cache[gv], gvk.Kind), nil
+}
+
+func filterEnabledReconcilers(c Config, reconcilers []ReconcilerFactory, discoveryClient discovery.DiscoveryInterface) ([]controllers.Reconciler, error) {
+	gvks := &gvkCache{
+		cache: make(map[schema.GroupVersion][]string),
+		clt:   discoveryClient,
 	}
 
 	var enabledReconcilers []controllers.Reconciler
-	crds := make(map[string]struct{})
-	for _, crd := range existingCRDs.Items {
-		crds[crd.Name] = struct{}{}
-	}
-
 	// Check which reconcilers can and should be enabled.
 	for i, factory := range reconcilers {
 		reconciler, err := factory(c.KubeClient, c.TeleportClient)
 		if err != nil {
 			return nil, trace.Wrap(err, "creating reconciler", "index", i)
 		}
-		if _, ok := crds[reconciler.GVK().Kind]; !ok {
-			c.Log.Info("CRD %q not deployed in the cluster, reconciler skipped")
-			continue
+		crdDeployed, err := gvks.lookupGVK(reconciler.GVK())
+		if err != nil {
+			return nil, trace.Wrap(err, "looking up GVK for reconciler", "index", i)
 		}
 		if c.Scoped && !reconciler.Scoped() {
-			if _, ok := crds[reconciler.GVK().Kind]; !ok {
+			if crdDeployed {
 				c.Log.Info("CRD %q deployed but operator running in scoped mode, CRD will not be reconciled")
 			}
+			continue
+		}
+		if !crdDeployed {
+			c.Log.Info("CRD %q not deployed in the cluster, reconciler skipped")
 			continue
 		}
 		if !reconciler.CheckFeatures(c.Features) {

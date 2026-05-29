@@ -21,11 +21,11 @@ import (
 
 	"github.com/go-logr/logr"
 	"github.com/stretchr/testify/require"
-	apiextv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	"k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
+	"k8s.io/client-go/discovery"
 	kclient "sigs.k8s.io/controller-runtime/pkg/client"
-	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
@@ -68,26 +68,40 @@ func (f *fakeReconciler) Factory(_ kclient.Client, _ *client.Client) (controller
 	return f, nil
 }
 
+type fakeDiscovery struct {
+	discovery.DiscoveryInterface
+	gvks []schema.GroupVersionKind
+}
+
+func (f *fakeDiscovery) ServerResourcesForGroupVersion(groupVersion string) (*metav1.APIResourceList, error) {
+	var apiResources []metav1.APIResource
+	for _, gvk := range f.gvks {
+		if gvk.Group+"/"+gvk.Version == groupVersion {
+			apiResources = append(apiResources, metav1.APIResource{
+				Group:   gvk.Group,
+				Version: gvk.Version,
+				Kind:    gvk.Kind,
+			})
+		}
+	}
+	if len(apiResources) == 0 {
+		return nil, &errors.StatusError{ErrStatus: metav1.Status{Reason: metav1.StatusReasonNotFound}}
+	}
+	return &metav1.APIResourceList{
+		GroupVersion: groupVersion,
+		APIResources: apiResources,
+	}, nil
+}
+
 func TestFilterEnabledReconcilers(t *testing.T) {
 	log := logr.FromSlogHandler(logtest.NewLogger().Handler())
 	// Test setup: create CRD fixtures and a fake kubernetes client to look them up
 	installedGVK := schema.GroupVersionKind{Group: "resources.teleport.dev", Version: "v1", Kind: "Installed"}
+	otherGVK := schema.GroupVersionKind{Group: "resources.teleport.dev", Version: "v1", Kind: "AnotherInstalled"}
 	missingGVK := schema.GroupVersionKind{Group: "resources.teleport.dev", Version: "v1", Kind: "NotInstalled"}
-	kubeClient := fake.NewFakeClient()
-	crd := apiextv1.CustomResourceDefinition{
-		ObjectMeta: metav1.ObjectMeta{
-			Name: installedGVK.Kind,
-		},
-		Spec: apiextv1.CustomResourceDefinitionSpec{
-			Group: installedGVK.Group,
-			Names: apiextv1.CustomResourceDefinitionNames{
-				Plural:   "installeds",
-				Singular: "installed",
-				Kind:     installedGVK.Kind,
-			},
-		},
-	}
-	require.NoError(t, kubeClient.Create(t.Context(), &crd))
+	missingGV := schema.GroupVersionKind{Group: "not.installed.teleport.dev", Version: "v1", Kind: "NotInstalled"}
+
+	discoveryClient := fakeDiscovery{gvks: []schema.GroupVersionKind{otherGVK, installedGVK}}
 
 	// Test setup: create a list will various kinds of controllers so we can check which ones get selected.
 	unscopedReconciler := &fakeReconciler{
@@ -106,6 +120,12 @@ func TestFilterEnabledReconcilers(t *testing.T) {
 
 	missingReconciler := &fakeReconciler{
 		gvk:         missingGVK,
+		scoped:      false,
+		featureGate: controllers.AlwaysEnabled,
+	}
+
+	missingGVReconciler := &fakeReconciler{
+		gvk:         missingGV,
 		scoped:      false,
 		featureGate: controllers.AlwaysEnabled,
 	}
@@ -132,6 +152,7 @@ func TestFilterEnabledReconcilers(t *testing.T) {
 		unscopedReconciler.Factory,
 		scopedReconciler.Factory,
 		missingReconciler.Factory,
+		missingGVReconciler.Factory,
 		missingScopedReconciler.Factory,
 		unscopedEnterpriseReconciler.Factory,
 		scopedEnterpriseReconciler.Factory,
@@ -190,12 +211,11 @@ func TestFilterEnabledReconcilers(t *testing.T) {
 			// Test execution: filter reconciler and check that the picked ones are the ones we expect.
 			result, err := filterEnabledReconcilers(
 				Config{
-					KubeClient: kubeClient,
-					Log:        log,
-					Scoped:     tt.scoped,
-					Features:   tt.features,
+					Log:      log,
+					Scoped:   tt.scoped,
+					Features: tt.features,
 				},
-				reconcilers)
+				reconcilers, &discoveryClient)
 			require.NoError(t, err)
 			require.ElementsMatch(t, tt.expected, result)
 		})
