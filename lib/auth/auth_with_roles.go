@@ -3327,7 +3327,7 @@ func (a *ServerWithRoles) AuthorizeAccessReviewRequestAsPlugin(ctx context.Conte
 
 	user, err := a.authServer.GetUser(ctx, params.Review.Author, false)
 	if err != nil {
-		a.authServer.logger.DebugContext(ctx, "Could not submit review for another user, the user could not be fetched from local store",
+		a.authServer.logger.ErrorContext(ctx, "Could not submit review for another user, the user could not be fetched from local store",
 			"submitter", a.context.User.GetName(),
 			"submitted for user", params.Review.Author,
 			"error", err,
@@ -3339,7 +3339,7 @@ func (a *ServerWithRoles) AuthorizeAccessReviewRequestAsPlugin(ctx context.Conte
 	}
 
 	if err := a.context.Checker.CheckSubmitForUser(a.context.User, user); err != nil {
-		a.authServer.logger.WarnContext(ctx, "Could not submit review for another user, invalid permissions",
+		a.authServer.logger.ErrorContext(ctx, "Could not submit review for another user, invalid permissions",
 			"submitter", a.context.User.GetName(),
 			"submitted for user", params.Review.Author,
 			"error", err,
