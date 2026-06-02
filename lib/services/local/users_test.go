@@ -1423,9 +1423,10 @@ func TestIdentityService_ListUsers(t *testing.T) {
 
 	// List a few users at a time and validate that all users are eventually returned.
 	var retrieved []*types.UserV2
-	req := userspb.ListUsersRequest{
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
+	req := userspb.ListUsersRequest_builder{
 		PageSize: 2,
-	}
+	}.Build()
 	for {
 		rsp, err := identity.ListUsers(ctx, &req)
 		require.NoError(t, err, "no error returned when no users exist")
@@ -1471,10 +1472,11 @@ func TestIdentityService_ListUsers(t *testing.T) {
 
 	// List a few users at a time and validate that all users are eventually returned with their secrets.
 	retrieved = nil
-	req = userspb.ListUsersRequest{
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
+	req = userspb.ListUsersRequest_builder{
 		PageSize:    2,
 		WithSecrets: true,
-	}
+	}.Build()
 	for {
 		rsp, err := identity.ListUsers(ctx, &req)
 		require.NoError(t, err, "no error returned when no users exist")

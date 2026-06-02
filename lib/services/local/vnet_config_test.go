@@ -53,9 +53,10 @@ func TestVnetConfigService(t *testing.T) {
 	// Create
 	created, err := service.CreateVnetConfig(ctx, vnetConfig)
 	require.NoError(t, err)
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 	diff := cmp.Diff(vnetConfig, created,
-		cmpopts.IgnoreFields(headerv1.Metadata{}, "Revision"),
-		cmpopts.IgnoreUnexported(vnet.VnetConfig{}, vnet.VnetConfigSpec{}, vnet.CustomDNSZone{}, headerv1.Metadata{}),
+		cmpopts.IgnoreFields(&headerv1.Metadata{}, "Revision"),
+		cmpopts.IgnoreUnexported(&vnet.VnetConfig{}, &vnet.VnetConfigSpec{}, &vnet.CustomDNSZone{}, &headerv1.Metadata{}),
 	)
 	require.Empty(t, diff)
 	require.NotEmpty(t, created.GetMetadata().GetRevision())
@@ -63,9 +64,10 @@ func TestVnetConfigService(t *testing.T) {
 	// Get
 	got, err := service.GetVnetConfig(ctx)
 	require.NoError(t, err)
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 	diff = cmp.Diff(vnetConfig, got,
-		cmpopts.IgnoreFields(headerv1.Metadata{}, "Revision"),
-		cmpopts.IgnoreUnexported(vnet.VnetConfig{}, vnet.VnetConfigSpec{}, vnet.CustomDNSZone{}, headerv1.Metadata{}),
+		cmpopts.IgnoreFields(&headerv1.Metadata{}, "Revision"),
+		cmpopts.IgnoreUnexported(&vnet.VnetConfig{}, &vnet.VnetConfigSpec{}, &vnet.CustomDNSZone{}, &headerv1.Metadata{}),
 	)
 	require.Empty(t, diff)
 	require.Equal(t, created.GetMetadata().GetRevision(), got.GetMetadata().GetRevision())

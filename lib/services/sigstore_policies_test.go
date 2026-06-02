@@ -140,12 +140,12 @@ func TestValidateSigstorePolicy(t *testing.T) {
 		"no keyless identity subject": {
 			mod: func(p *workloadidentityv1.SigstorePolicy) {
 				p.GetSpec().GetKeyless().SetIdentities([]*workloadidentityv1.SigstoreKeylessSigningIdentity{
-					{
+					workloadidentityv1.SigstoreKeylessSigningIdentity_builder{
 						SubjectMatcher: nil,
 						IssuerMatcher: &workloadidentityv1.SigstoreKeylessSigningIdentity_Issuer{
 							Issuer: "some issuer",
 						},
-					},
+					}.Build(),
 				})
 			},
 			err: "spec.keyless.identities[0].subject_matcher: subject or subject_regex is required",
@@ -164,12 +164,12 @@ func TestValidateSigstorePolicy(t *testing.T) {
 		"no keyless identity issuer": {
 			mod: func(p *workloadidentityv1.SigstorePolicy) {
 				p.GetSpec().GetKeyless().SetIdentities([]*workloadidentityv1.SigstoreKeylessSigningIdentity{
-					{
+					workloadidentityv1.SigstoreKeylessSigningIdentity_builder{
 						IssuerMatcher: nil,
 						SubjectMatcher: &workloadidentityv1.SigstoreKeylessSigningIdentity_Subject{
 							Subject: "some subject",
 						},
-					},
+					}.Build(),
 				})
 			},
 			err: "spec.keyless.identities[0].issuer_matcher: issuer or issuer_regex is required",

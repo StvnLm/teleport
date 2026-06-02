@@ -52,7 +52,7 @@ func (l *loginRuleTestingPrimitives) SetupTeleportFixtures(context.Context) erro
 }
 
 func (l *loginRuleTestingPrimitives) CreateTeleportResource(ctx context.Context, name string) error {
-	rule := loginrulepb.LoginRule{
+	rule := loginrulepb.LoginRule_builder{
 		Metadata: &types.Metadata{
 			Name: name,
 		},
@@ -66,10 +66,10 @@ func (l *loginRuleTestingPrimitives) CreateTeleportResource(ctx context.Context,
 				Values: []string{"external.groups"},
 			},
 		},
-	}
+	}.Build()
 	rule.GetMetadata().SetOrigin(types.OriginKubernetes)
 	_, err := l.setup.TeleportClient.LoginRuleClient().CreateLoginRule(ctx, loginrulepb.CreateLoginRuleRequest_builder{
-		LoginRule: &rule,
+		LoginRule: rule,
 	}.Build())
 	return trace.Wrap(err)
 }
@@ -139,8 +139,9 @@ func (l *loginRuleTestingPrimitives) ModifyKubernetesResource(ctx context.Contex
 func (l *loginRuleTestingPrimitives) CompareTeleportAndKubernetesResource(
 	tResource *resourcesv1.LoginRuleResource,
 	kubeResource *resourcesv1.TeleportLoginRule) (bool, string) {
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 	diff := cmp.Diff(tResource, kubeResource.ToTeleport(),
-		CompareOptions(cmpopts.IgnoreUnexported(loginrulepb.LoginRule{}))...,
+		CompareOptions(cmpopts.IgnoreUnexported(&loginrulepb.LoginRule{}))...,
 	)
 	return diff == "", diff
 }

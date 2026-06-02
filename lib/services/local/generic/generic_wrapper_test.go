@@ -210,8 +210,9 @@ func TestGenericWrapperCRUD(t *testing.T) {
 	require.NoError(t, err)
 	r, err = service.GetResource(ctx, r1.GetMetadata().GetName())
 	require.NoError(t, err)
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 	require.Empty(t, cmp.Diff(r1, r,
-		cmpopts.IgnoreFields(headerv1.Metadata{}, "Revision"),
+		cmpopts.IgnoreFields(&headerv1.Metadata{}, "Revision"),
 		protocmp.Transform(),
 	))
 
@@ -244,8 +245,9 @@ func TestGenericWrapperCRUD(t *testing.T) {
 	out, nextToken, err = service.ListResources(ctx, 200, "")
 	require.NoError(t, err)
 	require.Empty(t, nextToken)
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 	require.Empty(t, cmp.Diff([]*testResource153{r1, r2}, out,
-		cmpopts.IgnoreFields(headerv1.Metadata{}, "Revision"),
+		cmpopts.IgnoreFields(&headerv1.Metadata{}, "Revision"),
 		protocmp.Transform(),
 	))
 
@@ -256,8 +258,9 @@ func TestGenericWrapperCRUD(t *testing.T) {
 	out, nextToken, err = service.ListResources(ctx, 200, "")
 	require.NoError(t, err)
 	require.Empty(t, nextToken)
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 	require.Empty(t, cmp.Diff([]*testResource153{r1, r2}, out,
-		cmpopts.IgnoreFields(headerv1.Metadata{}, "Revision"),
+		cmpopts.IgnoreFields(&headerv1.Metadata{}, "Revision"),
 		protocmp.Transform(),
 	))
 

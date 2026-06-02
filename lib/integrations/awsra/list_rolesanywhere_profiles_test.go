@@ -182,8 +182,9 @@ func TestListRolesAnywhereProfilesPage(t *testing.T) {
 			},
 			expectedResp: func(t *testing.T, page []*integrationv1.RolesAnywhereProfile) {
 				require.Len(t, page, 5)
+				// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 				cmpOpts := []cmp.Option{
-					cmpopts.IgnoreUnexported(integrationv1.RolesAnywhereProfile{}),
+					cmpopts.IgnoreUnexported(&integrationv1.RolesAnywhereProfile{}),
 				}
 				require.Empty(t, cmp.Diff(page, []*integrationv1.RolesAnywhereProfile{
 					integrationv1.RolesAnywhereProfile_builder{Arn: "arn:aws:rolesanywhere:eu-west-2:123456789012:profile/id2", Name: "TeamA-subteam2", Tags: make(map[string]string)}.Build(),

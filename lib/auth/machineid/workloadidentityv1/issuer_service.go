@@ -447,8 +447,8 @@ func (s *IssuanceService) IssueTeleportWorkloadIdentity(
 		if !authz.HasBuiltinRole(*authCtx, string(types.RoleApp)) {
 			return nil, trace.AccessDenied("only app services can issue workload identity for app access")
 		}
-		switch credParams := req.Credential.(type) {
-		case *workloadidentityv1pb.IssueTeleportWorkloadIdentityRequest_X509SvidParams:
+		switch req.WhichCredential() {
+		case workloadidentityv1pb.IssueTeleportWorkloadIdentityRequest_X509SvidParams_case:
 			return s.issueAppAccessX509Identity(ctx, builtin.GetServerID(), req, req.GetAppAccess(), credParams)
 		default:
 			return nil, trace.BadParameter("app access usage only supports issuing x509 credentials")

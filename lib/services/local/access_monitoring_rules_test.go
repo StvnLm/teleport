@@ -82,10 +82,11 @@ func TestAccessMonitoringRulesCRUD(t *testing.T) {
 	// Fetch a specific AccessMonitoringRule.
 	rule, err := service.GetAccessMonitoringRule(ctx, AccessMonitoringRule2.GetMetadata().GetName())
 	require.NoError(t, err)
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 	require.Empty(t, cmp.Diff(rule, AccessMonitoringRule2,
-		cmpopts.IgnoreUnexported(accessmonitoringrulesv1.AccessMonitoringRule{}),
-		cmpopts.IgnoreUnexported(accessmonitoringrulesv1.AccessMonitoringRuleSpec{}),
-		cmpopts.IgnoreUnexported(v1.Metadata{}),
+		cmpopts.IgnoreUnexported(&accessmonitoringrulesv1.AccessMonitoringRule{}),
+		cmpopts.IgnoreUnexported(&accessmonitoringrulesv1.AccessMonitoringRuleSpec{}),
+		cmpopts.IgnoreUnexported(&v1.Metadata{}),
 	))
 
 	// Try to fetch a AccessMonitoringRule that doesn't exist.
@@ -327,10 +328,11 @@ func TestListAccessMonitoringRules(t *testing.T) {
 		fetchedAccessMonitoringRules = append(fetchedAccessMonitoringRules, page2...)
 		fetchedAccessMonitoringRules = append(fetchedAccessMonitoringRules, page3...)
 
+		// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 		require.Empty(t, cmp.Diff(insertedAccessMonitoringRules, fetchedAccessMonitoringRules,
-			cmpopts.IgnoreUnexported(accessmonitoringrulesv1.AccessMonitoringRule{}),
-			cmpopts.IgnoreUnexported(accessmonitoringrulesv1.AccessMonitoringRuleSpec{}),
-			cmpopts.IgnoreUnexported(v1.Metadata{}),
+			cmpopts.IgnoreUnexported(&accessmonitoringrulesv1.AccessMonitoringRule{}),
+			cmpopts.IgnoreUnexported(&accessmonitoringrulesv1.AccessMonitoringRuleSpec{}),
+			cmpopts.IgnoreUnexported(&v1.Metadata{}),
 		))
 	})
 
@@ -339,10 +341,11 @@ func TestListAccessMonitoringRules(t *testing.T) {
 		require.NoError(t, err)
 		require.Empty(t, nextKey)
 
+		// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 		require.Empty(t, cmp.Diff(insertedAccessMonitoringRules, fetchedAccessMonitoringRules,
-			cmpopts.IgnoreUnexported(accessmonitoringrulesv1.AccessMonitoringRule{}),
-			cmpopts.IgnoreUnexported(accessmonitoringrulesv1.AccessMonitoringRuleSpec{}),
-			cmpopts.IgnoreUnexported(v1.Metadata{}),
+			cmpopts.IgnoreUnexported(&accessmonitoringrulesv1.AccessMonitoringRule{}),
+			cmpopts.IgnoreUnexported(&accessmonitoringrulesv1.AccessMonitoringRuleSpec{}),
+			cmpopts.IgnoreUnexported(&v1.Metadata{}),
 		))
 	})
 }

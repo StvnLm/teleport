@@ -260,7 +260,8 @@ func TestReconciler(t *testing.T) {
 						return test.comparator(tr1, tr2)
 					}
 
-					return EqualFromBool(cmp.Equal(tr1, tr2, cmpopts.IgnoreUnexported(headerv1.Metadata{})))
+					// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
+					return EqualFromBool(cmp.Equal(tr1, tr2, cmpopts.IgnoreUnexported(&headerv1.Metadata{})))
 				},
 				OnCreate: func(ctx context.Context, tr testResource) error {
 					onCreateCalls = append(onCreateCalls, tr)
@@ -331,7 +332,8 @@ func TestGenericReconciler(t *testing.T) {
 			return MatchResourceLabels(selectors, tr.GetMetadata().GetLabels())
 		},
 		CompareResources: func(tr1, tr2 testResource) int {
-			return EqualFromBool(cmp.Equal(tr1, tr2, cmpopts.IgnoreUnexported(headerv1.Metadata{})))
+			// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
+			return EqualFromBool(cmp.Equal(tr1, tr2, cmpopts.IgnoreUnexported(&headerv1.Metadata{})))
 		},
 		GetCurrentResources: func() map[resourceID]testResource {
 			return registeredResources
@@ -417,7 +419,8 @@ func TestGenericReconcilerConcurrent(t *testing.T) {
 	r, err := NewGenericReconciler(GenericReconcilerConfig[int, testResource]{
 		Matcher: func(tr testResource) bool { return true },
 		CompareResources: func(tr1, tr2 testResource) int {
-			return EqualFromBool(cmp.Equal(tr1, tr2, cmpopts.IgnoreUnexported(headerv1.Metadata{})))
+			// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
+			return EqualFromBool(cmp.Equal(tr1, tr2, cmpopts.IgnoreUnexported(&headerv1.Metadata{})))
 		},
 		GetCurrentResources: func() map[int]testResource { return currentResources },
 		GetNewResources:     func() map[int]testResource { return newResources },

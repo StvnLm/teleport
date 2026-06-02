@@ -485,9 +485,10 @@ func TestPluginsInstallOkta(t *testing.T) {
 		},
 	}
 
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 	cmpOptions := []cmp.Option{
 		// Ignore extraneous fields for protobuf bookkeeping
-		cmpopts.IgnoreUnexported(pluginsv1.CreatePluginRequest{}),
+		cmpopts.IgnoreUnexported(&pluginsv1.CreatePluginRequest{}),
 
 		// Ignore any SCIM-token credentials because the bcrypt hash of the token
 		// will change on every run.

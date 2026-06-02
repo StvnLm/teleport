@@ -57,8 +57,9 @@ func TestAutoInfoServiceCRUD(t *testing.T) {
 
 	created, err := service.CreateBackendInfo(ctx, info)
 	require.NoError(t, err)
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 	diff := cmp.Diff(info, created,
-		cmpopts.IgnoreFields(headerv1.Metadata{}, "Revision"),
+		cmpopts.IgnoreFields(&headerv1.Metadata{}, "Revision"),
 		protocmp.Transform(),
 	)
 	require.Empty(t, diff)
@@ -66,8 +67,9 @@ func TestAutoInfoServiceCRUD(t *testing.T) {
 
 	got, err := service.GetBackendInfo(ctx)
 	require.NoError(t, err)
+	// DO NOT SUBMIT: fix callers to work with a pointer (go/goprotoapi-findings#message-value)
 	diff = cmp.Diff(info, got,
-		cmpopts.IgnoreFields(headerv1.Metadata{}, "Revision"),
+		cmpopts.IgnoreFields(&headerv1.Metadata{}, "Revision"),
 		protocmp.Transform(),
 	)
 	require.Empty(t, diff)
