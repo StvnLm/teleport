@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/ghodss/yaml"
 	accessmonitoringrulesv1 "github.com/gravitational/teleport/api/gen/proto/go/teleport/accessmonitoringrules/v1"
@@ -762,6 +763,33 @@ func convertYAMLToHCL(w io.Writer, r io.Reader) error {
 			reason: trace.Errorf("unable to process the converted HCL: %w", err),
 		}
 	}
+	return nil
+}
+
+func convertAllYAMLToHCL(w io.Writer, r io.Reader) error {
+	var buf bytes.Buffer
+	if _, err := buf.ReadFrom(r); err != nil {
+		return conversionFailure{
+			reason: trace.Errorf("could not read input document: %w", err),
+		}
+	}
+
+	docs := strings.Split(buf.String(), "---")
+	for i, doc := range docs {
+		if err := convertYAMLToHCL(w, strings.NewReader(doc)); err != nil {
+			return trace.Wrap(err)
+		}
+
+		if i+1 == len(docs) {
+			break
+		}
+		if _, err := w.Write([]byte("\n")); err != nil {
+			return conversionFailure{
+				reason: trace.Errorf("unable to write out the final document: %w", err),
+			}
+		}
+	}
+
 	return nil
 }
 

@@ -19,7 +19,7 @@ func Test_convertYAMLToHCL(t *testing.T) {
 		{
 			description: "simple role",
 			input: `kind: role
-version: v7
+version: v8
 metadata:
   name: manager
 spec:
@@ -31,7 +31,7 @@ spec:
         verbs: ['list', 'read']
 `,
 			expected: `resource "teleport_role" "manager" {
-  version = "v7"
+  version = "v8"
 
   metadata = {
     name = "manager"
@@ -155,7 +155,81 @@ spec:
 		})
 	}
 }
+func Test_convertAllYAMLToHCL(t *testing.T) {
+	type testCase struct {
+		description string
+		input       string
+		expected    string
+	}
 
+	cases := []testCase{
+		{
+			description: "two roles",
+			input: `kind: role
+version: v8
+metadata:
+  name: manager1
+spec:
+  allow:
+    rules:
+      - resources: ['session', 'event']
+        verbs: ['list', 'read']
+---
+kind: role
+version: v8
+metadata:
+  name: manager2
+spec:
+  allow:
+    rules:
+      - resources: ['user', 'role']
+        verbs: ['list','read']
+`,
+			expected: `resource "teleport_role" "manager1" {
+  version = "v8"
+
+  metadata = {
+    name = "manager1"
+  }
+
+  spec = {
+    allow = {
+      rules = [{
+        resources = ["session", "event"]
+        verbs     = ["list", "read"]
+      }]
+    }
+  }
+}
+
+resource "teleport_role" "manager2" {
+  version = "v8"
+
+  metadata = {
+    name = "manager2"
+  }
+
+  spec = {
+    allow = {
+      rules = [{
+        resources = ["user", "role"]
+        verbs     = ["list", "read"]
+      }]
+    }
+  }
+}
+`,
+		},
+	}
+	for _, c := range cases {
+		t.Run(c.description, func(t *testing.T) {
+			var buf bytes.Buffer
+			err := convertAllYAMLToHCL(&buf, strings.NewReader(c.input))
+			assert.NoError(t, err)
+			assert.Equal(t, c.expected, buf.String())
+		})
+	}
+}
 func Test_convertYAMLToKubernetes(t *testing.T) {
 	type testCase struct {
 		description string
@@ -167,7 +241,7 @@ func Test_convertYAMLToKubernetes(t *testing.T) {
 		{
 			description: "simple role",
 			input: `kind: role
-version: v7
+version: v8
 metadata:
   name: manager
 spec:
