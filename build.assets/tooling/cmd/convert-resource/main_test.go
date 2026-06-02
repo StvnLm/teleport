@@ -165,7 +165,8 @@ func Test_convertAllYAMLToHCL(t *testing.T) {
 	cases := []testCase{
 		{
 			description: "two roles",
-			input: `kind: role
+			input: `---
+kind: role
 version: v8
 metadata:
   name: manager1
@@ -359,7 +360,8 @@ func Test_convertAllYAMLToKubernetes(t *testing.T) {
 	cases := []testCase{
 		{
 			description: "two roles",
-			input: `kind: role
+			input: `---
+kind: role
 version: v8
 metadata:
   name: manager1

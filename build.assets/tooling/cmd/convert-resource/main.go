@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"strings"
 
 	"github.com/ghodss/yaml"
@@ -745,9 +746,7 @@ func convertYAMLToHCL(w io.Writer, r io.Reader) error {
 
 	res, err := convert.toTeleport(jsonbytes)
 	if err != nil {
-		return conversionFailure{
-			reason: trace.Errorf("unable to convert %v to a Teleport resource: %w", o.Kind, err),
-		}
+		return err
 	}
 
 	var opts []tfgen.GenerateOpt
@@ -769,6 +768,8 @@ func convertYAMLToHCL(w io.Writer, r io.Reader) error {
 	return nil
 }
 
+var sepPattern = regexp.MustCompile(`(?m)^---\s*$`)
+
 func convertAllYAMLToHCL(w io.Writer, r io.Reader) error {
 	var buf bytes.Buffer
 	if _, err := buf.ReadFrom(r); err != nil {
@@ -777,10 +778,14 @@ func convertAllYAMLToHCL(w io.Writer, r io.Reader) error {
 		}
 	}
 
-	docs := strings.Split(buf.String(), "---")
+	docs := sepPattern.Split(buf.String(), -1)
 	for i, doc := range docs {
+		if doc == "" {
+			// Skip empty documents, e.g., because of leading separator
+			continue
+		}
 		if err := convertYAMLToHCL(w, strings.NewReader(doc)); err != nil {
-			return trace.Wrap(err)
+			return err
 		}
 
 		if i+1 == len(docs) {
@@ -788,7 +793,7 @@ func convertAllYAMLToHCL(w io.Writer, r io.Reader) error {
 		}
 		if _, err := w.Write([]byte("\n")); err != nil {
 			return conversionFailure{
-				reason: trace.Errorf("unable to write out the final document: %w", err),
+				reason: trace.Errorf("unable to write out a document separator: %w", err),
 			}
 		}
 	}
@@ -804,10 +809,14 @@ func convertAllYAMLToKubernetes(w io.Writer, r io.Reader) error {
 		}
 	}
 
-	docs := strings.Split(buf.String(), "---")
+	docs := sepPattern.Split(buf.String(), -1)
 	for i, doc := range docs {
+		if doc == "" {
+			// Skip empty documents, e.g., because of leading separator
+			continue
+		}
 		if err := convertYAMLToKubernetes(w, strings.NewReader(doc)); err != nil {
-			return trace.Wrap(err)
+			return err
 		}
 
 		if i+1 == len(docs) {
@@ -815,7 +824,7 @@ func convertAllYAMLToKubernetes(w io.Writer, r io.Reader) error {
 		}
 		if _, err := w.Write([]byte("---\n")); err != nil {
 			return conversionFailure{
-				reason: trace.Errorf("unable to write out the final document: %w", err),
+				reason: trace.Errorf("unable to write out a document separator: %w", err),
 			}
 		}
 	}
@@ -875,12 +884,18 @@ func convertYAMLToKubernetes(w io.Writer, r io.Reader) error {
 
 	if convert.kubernetes.subKindToResourceKind != nil {
 		sk, ok := original["sub_kind"]
-		if !ok {
+		if !ok || sk == "" {
 			return conversionFailure{
 				reason: trace.Errorf("resource %v needs a sub_kind", o.Kind),
 			}
 		}
-		original["kind"] = convert.kubernetes.subKindToResourceKind[sk.(string)]
+		skval, ok := convert.kubernetes.subKindToResourceKind[sk.(string)]
+		if !ok {
+			return conversionFailure{
+				reason: trace.Errorf("unrecognized sub_kind in resource %v", o.Kind),
+			}
+		}
+		original["kind"] = skval
 	}
 	delete(original, "sub_kind")
 
@@ -914,10 +929,10 @@ func main() {
 	var err error
 	switch *format {
 	case "kube":
-		err = convertAllYAMLToKubernetes(os.Stdin, os.Stdout)
+		err = convertAllYAMLToKubernetes(os.Stdout, os.Stdin)
 
 	case "hcl":
-		err = convertAllYAMLToHCL(os.Stdin, os.Stdout)
+		err = convertAllYAMLToHCL(os.Stdout, os.Stdin)
 	default:
 		fmt.Fprintf(os.Stderr, `The format flag must be hcl or kube`)
 		os.Exit(1)
