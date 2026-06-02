@@ -2,8 +2,11 @@ package main
 
 import (
 	"bytes"
+	"errors"
+	"flag"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 
 	"github.com/ghodss/yaml"
@@ -905,4 +908,31 @@ func convertYAMLToKubernetes(w io.Writer, r io.Reader) error {
 }
 
 func main() {
+	format := flag.String("format", "", "hcl or kube")
+	flag.Parse()
+
+	var err error
+	switch *format {
+	case "kube":
+		err = convertAllYAMLToKubernetes(os.Stdin, os.Stdout)
+
+	case "hcl":
+		err = convertAllYAMLToHCL(os.Stdin, os.Stdout)
+	default:
+		fmt.Fprintf(os.Stderr, `The format flag must be hcl or kube`)
+		os.Exit(1)
+	}
+
+	if err == nil {
+		os.Exit(0)
+	}
+
+	fmt.Fprintf(os.Stderr, "Cannot convert resource(s): %v", err)
+	if errors.As(err, &unsupportedResource{}) {
+		// We reserve 2 for unsupported resources so the invoking shell
+		// knows that execution otherwise took place as expected.
+		os.Exit(2)
+	}
+
+	os.Exit(1)
 }
