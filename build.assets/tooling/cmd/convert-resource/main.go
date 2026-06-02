@@ -793,7 +793,34 @@ func convertAllYAMLToHCL(w io.Writer, r io.Reader) error {
 	return nil
 }
 
-func convertYAMLtoKubernetes(w io.Writer, r io.Reader) error {
+func convertAllYAMLToKubernetes(w io.Writer, r io.Reader) error {
+	var buf bytes.Buffer
+	if _, err := buf.ReadFrom(r); err != nil {
+		return conversionFailure{
+			reason: trace.Errorf("could not read input document: %w", err),
+		}
+	}
+
+	docs := strings.Split(buf.String(), "---")
+	for i, doc := range docs {
+		if err := convertYAMLToKubernetes(w, strings.NewReader(doc)); err != nil {
+			return trace.Wrap(err)
+		}
+
+		if i+1 == len(docs) {
+			break
+		}
+		if _, err := w.Write([]byte("---\n")); err != nil {
+			return conversionFailure{
+				reason: trace.Errorf("unable to write out the final document: %w", err),
+			}
+		}
+	}
+
+	return nil
+}
+
+func convertYAMLToKubernetes(w io.Writer, r io.Reader) error {
 	var yamlBuf bytes.Buffer
 	if _, err := io.Copy(&yamlBuf, r); err != nil {
 		return conversionFailure{

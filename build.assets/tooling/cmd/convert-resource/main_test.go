@@ -230,6 +230,7 @@ resource "teleport_role" "manager2" {
 		})
 	}
 }
+
 func Test_convertYAMLToKubernetes(t *testing.T) {
 	type testCase struct {
 		description string
@@ -341,7 +342,78 @@ spec:
 	for _, c := range cases {
 		t.Run(c.description, func(t *testing.T) {
 			var buf bytes.Buffer
-			err := convertYAMLtoKubernetes(&buf, strings.NewReader(c.input))
+			err := convertYAMLToKubernetes(&buf, strings.NewReader(c.input))
+			assert.NoError(t, err)
+			assert.Equal(t, c.expected, buf.String())
+		})
+	}
+}
+
+func Test_convertAllYAMLToKubernetes(t *testing.T) {
+	type testCase struct {
+		description string
+		input       string
+		expected    string
+	}
+
+	cases := []testCase{
+		{
+			description: "two roles",
+			input: `kind: role
+version: v8
+metadata:
+  name: manager1
+spec:
+  allow:
+    rules:
+      - resources: ['session', 'event']
+        verbs: ['list', 'read']
+---
+kind: role
+version: v8
+metadata:
+  name: manager2
+spec:
+  allow:
+    rules:
+      - resources: ['user', 'role']
+        verbs: ['list','read']
+`,
+			expected: `apiVersion: resources.teleport.dev/v1
+kind: TeleportRoleV8
+metadata:
+  name: manager1
+spec:
+  allow:
+    rules:
+    - resources:
+      - session
+      - event
+      verbs:
+      - list
+      - read
+---
+apiVersion: resources.teleport.dev/v1
+kind: TeleportRoleV8
+metadata:
+  name: manager2
+spec:
+  allow:
+    rules:
+    - resources:
+      - user
+      - role
+      verbs:
+      - list
+      - read
+`,
+		},
+	}
+
+	for _, c := range cases {
+		t.Run(c.description, func(t *testing.T) {
+			var buf bytes.Buffer
+			err := convertAllYAMLToKubernetes(&buf, strings.NewReader(c.input))
 			assert.NoError(t, err)
 			assert.Equal(t, c.expected, buf.String())
 		})
