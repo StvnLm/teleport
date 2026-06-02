@@ -98,7 +98,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.RoleV6
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid Teleport role: %w", err)
+				return nil, trace.Errorf("invalid Teleport role: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -111,7 +113,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.UserV2
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid user: %w", err)
+				return nil, trace.Errorf("invalid user: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -125,7 +129,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.TrustedClusterV2
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid trusted_cluster: %w", err)
+				return nil, trace.Errorf("invalid trusted_cluster: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -139,7 +145,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.GithubConnectorV3
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid github connector: %w", err)
+				return nil, trace.Errorf("invalid github connector: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -153,7 +161,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.SAMLConnectorV2
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid saml connector: %w", err)
+				return nil, trace.Errorf("invalid saml connector: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -166,7 +176,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.OIDCConnectorV3
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid oidc connector: %w", err)
+				return nil, trace.Errorf("invalid oidc connector: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -179,7 +191,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.ProvisionTokenV2
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid token: %w", err)
+				return nil, trace.Errorf("invalid token: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -192,7 +206,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.LockV2
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid lock: %w", err)
+				return nil, trace.Errorf("invalid lock: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -205,7 +221,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.ClusterNetworkingConfigV2
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid cluster_networking_config: %w", err)
+				return nil, trace.Errorf("invalid cluster_networking_config: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -215,7 +233,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.AuthPreferenceV2
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid cluster_auth_preference: %w", err)
+				return nil, trace.Errorf("invalid cluster_auth_preference: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -225,7 +245,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r machineidv1.Bot
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid bot: %w", err)
+				return nil, trace.Errorf("invalid bot: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -238,7 +260,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r autoupdatev1pb.AutoUpdateConfig
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid autoupdate_config: %w", err)
+				return nil, trace.Errorf("invalid autoupdate_config: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -251,7 +275,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r autoupdatev1pb.AutoUpdateVersion
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid autoupdate_version: %w", err)
+				return nil, trace.Errorf("invalid autoupdate_version: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -264,7 +290,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r healthcheckconfigv1.HealthCheckConfig
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid health_check_config: %w", err)
+				return nil, trace.Errorf("invalid health_check_config: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -274,7 +302,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r workloadidentityv1.WorkloadIdentity
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid workload_identity: %w", err)
+				return nil, trace.Errorf("invalid workload_identity: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -287,7 +317,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.AppV3
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid app: %w", err)
+				return nil, trace.Errorf("invalid app: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -300,7 +332,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.DatabaseV3
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid db: %w", err)
+				return nil, trace.Errorf("invalid db: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -313,7 +347,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.KubernetesClusterV3
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid kube_cluster: %w", err)
+				return nil, trace.Errorf("invalid kube_cluster: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -323,7 +359,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.ServerV2
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid node: %w", err)
+				return nil, trace.Errorf("invalid node: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -340,7 +378,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.SAMLIdPServiceProviderV1
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid saml_idp_service_provider: %w", err)
+				return nil, trace.Errorf("invalid saml_idp_service_provider: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -353,7 +393,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var al accesslist.AccessList
 			if err := utils.FastUnmarshal(data, &al); err != nil {
-				return nil, trace.Errorf("invalid access_list: %w", err)
+				return nil, trace.Errorf("invalid access_list: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return tfgen.WrapHeaderResource(convertv1.ToProto(&al)), nil
 		},
@@ -366,7 +408,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var m accesslist.AccessListMember
 			if err := utils.FastUnmarshal(data, &m); err != nil {
-				return nil, trace.Errorf("invalid access_list_member: %w", err)
+				return nil, trace.Errorf("invalid access_list_member: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return tfgen.WrapHeaderResource(convertv1.ToMemberProto(&m)), nil
 		},
@@ -376,7 +420,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r accessmonitoringrulesv1.AccessMonitoringRule
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid access_monitoring_rule: %w", err)
+				return nil, trace.Errorf("invalid access_monitoring_rule: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -385,17 +431,13 @@ var resourceConfig = map[string]conversionRule{
 			kind:       "TeleportAccessMonitoringRuleV1",
 		},
 	},
-	"login_rule": {
-		toTeleport: func(data []byte) (tfgen.Resource, error) {
-			return nil, trace.Errorf("login_rule is not yet supported for HCL conversion, since performing the conversion requires running the Terraform provider")
-		},
-		kubernetes: kubeConversionAttributes{unsupported: true},
-	},
 	"discovery_config": {
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var dc discoveryconfig.DiscoveryConfig
 			if err := utils.FastUnmarshal(data, &dc); err != nil {
-				return nil, trace.Errorf("invalid discovery_config: %w", err)
+				return nil, trace.Errorf("invalid discovery_config: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return tfgen.WrapHeaderResource(discoveryConfigConvertv1.ToProto(&dc)), nil
 		},
@@ -405,7 +447,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.IntegrationV1
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid integration: %w", err)
+				return nil, trace.Errorf("invalid integration: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -415,7 +459,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.OktaImportRuleV1
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid okta_import_rule: %w", err)
+				return nil, trace.Errorf("invalid okta_import_rule: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -428,7 +474,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.DeviceV1
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid device: %w", err)
+				return nil, trace.Errorf("invalid device: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -438,7 +486,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.InstallerV1
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid installer: %w", err)
+				return nil, trace.Errorf("invalid installer: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -448,7 +498,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.SessionRecordingConfigV2
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid session_recording_config: %w", err)
+				return nil, trace.Errorf("invalid session_recording_config: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -458,7 +510,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.UIConfigV1
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid ui_config: %w", err)
+				return nil, trace.Errorf("invalid ui_config: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -468,7 +522,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.ClusterMaintenanceConfigV1
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid cluster_maintenance_config: %w", err)
+				return nil, trace.Errorf("invalid cluster_maintenance_config: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -478,7 +534,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r types.DynamicWindowsDesktopV1
 			if err := utils.FastUnmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid dynamic_windows_desktop: %w", err)
+				return nil, trace.Errorf("invalid dynamic_windows_desktop: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -488,7 +546,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r userprovisioningpb.StaticHostUser
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid static_host_user: %w", err)
+				return nil, trace.Errorf("invalid static_host_user: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -498,7 +558,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r vnet.VnetConfig
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid vnet_config: %w", err)
+				return nil, trace.Errorf("invalid vnet_config: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -508,7 +570,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r appauthconfigv1.AppAuthConfig
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid app_auth_config: %w", err)
+				return nil, trace.Errorf("invalid app_auth_config: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -518,7 +582,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r dbobjectimportrulev1.DatabaseObjectImportRule
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid db_object_import_rule: %w", err)
+				return nil, trace.Errorf("invalid db_object_import_rule: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -528,7 +594,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r workloadcluster.WorkloadCluster
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid workload_cluster: %w", err)
+				return nil, trace.Errorf("invalid workload_cluster: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -538,7 +606,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r summarizerv1.InferenceModel
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid inference_model: %w", err)
+				return nil, trace.Errorf("invalid inference_model: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -551,7 +621,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r summarizerv1.InferenceSecret
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid inference_secret: %w", err)
+				return nil, trace.Errorf("invalid inference_secret: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -564,7 +636,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r summarizerv1.InferencePolicy
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid inference_policy: %w", err)
+				return nil, trace.Errorf("invalid inference_policy: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -577,7 +651,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r summarizerv1.RetrievalModel
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid retrieval_model: %w", err)
+				return nil, trace.Errorf("invalid retrieval_model: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -590,7 +666,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r scopedaccessv1.ScopedRole
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid scoped_role: %w", err)
+				return nil, trace.Errorf("invalid scoped_role: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -603,7 +681,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r scopedaccessv1.ScopedRoleAssignment
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid scoped_role_assignment: %w", err)
+				return nil, trace.Errorf("invalid scoped_role_assignment: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -616,7 +696,9 @@ var resourceConfig = map[string]conversionRule{
 		toTeleport: func(data []byte) (tfgen.Resource, error) {
 			var r joiningv1.ScopedToken
 			if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(data, &r); err != nil {
-				return nil, trace.Errorf("invalid scoped_token: %w", err)
+				return nil, trace.Errorf("invalid scoped_token: %w", conversionFailure{
+					reason: err,
+				})
 			}
 			return &r, nil
 		},
@@ -630,12 +712,16 @@ var resourceConfig = map[string]conversionRule{
 func convertYAMLToHCL(w io.Writer, r io.Reader) error {
 	var yamlBuf bytes.Buffer
 	if _, err := io.Copy(&yamlBuf, r); err != nil {
-		return trace.Errorf("unable to read input YAML: %w", err)
+		return trace.Errorf("unable to read input YAML: %w", conversionFailure{
+			reason: err,
+		})
 	}
 
 	jsonbytes, err := utils.ToJSON(yamlBuf.Bytes())
 	if err != nil {
-		return trace.Errorf("unable to process input YAML as JSON (which we need to do to convert it to a Teleport resource type): %w", err)
+		return trace.Errorf("unable to process input YAML as JSON (which we need to do to convert it to a Teleport resource type): %w", conversionFailure{
+			reason: err,
+		})
 	}
 
 	var o kindObject
