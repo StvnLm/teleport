@@ -20,10 +20,13 @@ package events_test
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
+	"encoding/binary"
 	"encoding/hex"
 	"errors"
 	"io"
+	"math"
 	"os"
 	"strings"
 	"testing"
@@ -231,6 +234,47 @@ func TestReadCorruptedRecording(t *testing.T) {
 
 	// verify that the expected number of events are extracted
 	require.Len(t, events, 12)
+}
+
+func TestReadOversizedMessage(t *testing.T) {
+	// mirrors the capacity of the reader's internal message buffer
+	const maxMessageSize = constants.MaxProtoMessageSizeBytes + 4*1024
+
+	makePart := func(t *testing.T, messageSize uint32) []byte {
+		t.Helper()
+
+		var gz bytes.Buffer
+		w := gzip.NewWriter(&gz)
+		var recordHeader [events.Int32Size]byte
+		binary.BigEndian.PutUint32(recordHeader[:], messageSize)
+		_, err := w.Write(recordHeader[:])
+		require.NoError(t, err)
+		require.NoError(t, w.Close())
+
+		header := events.PartHeader{
+			ProtoVersion: events.ProtoStreamV1,
+			PartSize:     uint64(gz.Len()),
+		}
+		return append(header.Bytes(), gz.Bytes()...)
+	}
+
+	tests := []struct {
+		name        string
+		messageSize uint32
+	}{
+		{name: "just over the limit", messageSize: maxMessageSize + 1},
+		{name: "max uint32", messageSize: math.MaxUint32},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			reader := events.NewProtoReader(bytes.NewReader(makePart(t, tc.messageSize)), nil /* decrypter */)
+			defer reader.Close()
+
+			_, err := reader.Read(t.Context())
+			require.ErrorIs(t, err, trace.BadParameter("unexpected message size %d", tc.messageSize))
+		})
+	}
 }
 
 func TestPartHeader(t *testing.T) {
