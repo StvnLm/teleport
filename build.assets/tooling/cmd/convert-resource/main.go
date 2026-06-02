@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 
 	"github.com/ghodss/yaml"
@@ -57,6 +58,27 @@ var resourceTypeOverrides = map[string]string{
 	"token":                   "teleport_provision_token",
 	"node":                    "teleport_server",
 	"device":                  "teleport_device_trust",
+}
+
+type unsupportedResource struct {
+	kind string
+	tool string
+}
+
+func (r *unsupportedResource) Error() string {
+	return fmt.Sprintf(`%v does not support resource kind "%v"`, r.tool, r.kind)
+}
+
+type conversionFailure struct {
+	reason error
+}
+
+func (f *conversionFailure) Error() string {
+	return fmt.Sprintf(`cannot apply tctl resource conversion: %w`, f.reason)
+}
+
+func (f *conversionFailure) Unwrap() error {
+	return f.reason
 }
 
 // resourceConfig maps the kind values of resources supported by the Terraform
