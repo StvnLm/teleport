@@ -1882,8 +1882,7 @@ func createScopedBot(
 				Roles:      []string{types.RoleBot.String()},
 				JoinMethod: string(types.JoinMethodBoundKeypair),
 				UsageMode:  jointoken.TokenUsageModeBot,
-				BotName:    botName,
-				BotScope:   scopeName,
+				Bot:        scopeName + "::" + botName,
 				BoundKeypair: &joiningv1.BoundKeypairSpec{
 					Onboarding: &joiningv1.BoundKeypairSpec_OnboardingSpec{
 						InitialPublicKey: botPublicKey,
@@ -1913,8 +1912,7 @@ func createScopedBot(
 			Metadata: &headerv1.Metadata{Name: uuid.NewString()},
 			Scope:    scopeName,
 			Spec: &scopedaccessv1.ScopedRoleAssignmentSpec{
-				BotName:  botName,
-				BotScope: scopeName,
+				Bot: scopeName + "::" + botName,
 				Assignments: []*scopedaccessv1.Assignment{
 					{Role: scopedRoleName, Scope: scopeName},
 				},

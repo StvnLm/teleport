@@ -390,8 +390,7 @@ func TestPopulatePinnedAssignmentsForBot(t *testing.T) {
 			},
 			Scope: bernardScope,
 			Spec: &scopedaccessv1.ScopedRoleAssignmentSpec{
-				BotName:  "bernard",
-				BotScope: bernardScope,
+				Bot: bernardScope + "::bernard",
 				Assignments: []*scopedaccessv1.Assignment{
 					{
 						Role:  "role-01",
@@ -410,8 +409,7 @@ func TestPopulatePinnedAssignmentsForBot(t *testing.T) {
 			},
 			Scope: bernardScope,
 			Spec: &scopedaccessv1.ScopedRoleAssignmentSpec{
-				BotName:  "bernard",
-				BotScope: bernardScope,
+				Bot: bernardScope + "::bernard",
 				Assignments: []*scopedaccessv1.Assignment{
 					{
 						Role:  "role-02",
@@ -430,8 +428,7 @@ func TestPopulatePinnedAssignmentsForBot(t *testing.T) {
 			},
 			Scope: "/",
 			Spec: &scopedaccessv1.ScopedRoleAssignmentSpec{
-				BotName:  "bernard",
-				BotScope: bernardScope,
+				Bot: bernardScope + "::bernard",
 				Assignments: []*scopedaccessv1.Assignment{
 					{
 						Role:  "role-03",
@@ -450,8 +447,7 @@ func TestPopulatePinnedAssignmentsForBot(t *testing.T) {
 			},
 			Scope: "/",
 			Spec: &scopedaccessv1.ScopedRoleAssignmentSpec{
-				BotName:  "bernard",
-				BotScope: bernardScope,
+				Bot: bernardScope + "::bernard",
 				Assignments: []*scopedaccessv1.Assignment{
 					{
 						Role:  "role-04",
@@ -470,8 +466,7 @@ func TestPopulatePinnedAssignmentsForBot(t *testing.T) {
 			},
 			Scope: bernardScope,
 			Spec: &scopedaccessv1.ScopedRoleAssignmentSpec{
-				BotName:  "bernard",
-				BotScope: "/mismatched",
+				Bot: "/mismatched::bernard",
 				Assignments: []*scopedaccessv1.Assignment{
 					{
 						Role:  "bernard-invalid-01",
@@ -491,8 +486,7 @@ func TestPopulatePinnedAssignmentsForBot(t *testing.T) {
 			},
 			Scope: "/",
 			Spec: &scopedaccessv1.ScopedRoleAssignmentSpec{
-				BotName:  "bernard",
-				BotScope: bernardScope,
+				Bot: bernardScope + "::bernard",
 				Assignments: []*scopedaccessv1.Assignment{
 					{
 						Role:  "bernard-invalid-02",
