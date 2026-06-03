@@ -1109,32 +1109,24 @@ func TestTCPIPForward(t *testing.T) {
 
 		aliceUp, err := newUpack(t.Context(), f.testSrv, "alice", []string{f.user}, wildcardAllow)
 		require.NoError(t, err)
-		aliceCfg := apissh.ClientConfig{
-			User: f.user,
-			PublicKeyAuth: apissh.PublicKeyAuthConfig{
-				Signers: func() ([]ssh.Signer, error) {
-					return []ssh.Signer{aliceUp.certSigner}, nil
-				},
-			},
+		aliceCfg := &ssh.ClientConfig{
+			User:            f.user,
+			Auth:            []ssh.AuthMethod{ssh.PublicKeys(aliceUp.certSigner)},
 			HostKeyCallback: ssh.FixedHostKey(f.signer.PublicKey()),
 		}
-		aliceConn, err := apissh.Dial(t.Context(), "tcp", f.ssh.srvAddress, aliceCfg)
+		aliceConn, err := tracessh.Dial(t.Context(), "tcp", f.ssh.srvAddress, aliceCfg)
 		require.NoError(t, err)
 		defer aliceConn.Close()
 
 		bobUp, err := newUpack(t.Context(), f.testSrv, "bob", []string{f.user}, wildcardAllow)
 		require.NoError(t, err)
-		bobCfg := apissh.ClientConfig{
-			User: f.user,
-			PublicKeyAuth: apissh.PublicKeyAuthConfig{
-				Signers: func() ([]ssh.Signer, error) {
-					return []ssh.Signer{bobUp.certSigner}, nil
-				},
-			},
+		bobCfg := &ssh.ClientConfig{
+			User:            f.user,
+			Auth:            []ssh.AuthMethod{ssh.PublicKeys(bobUp.certSigner)},
 			HostKeyCallback: ssh.FixedHostKey(f.signer.PublicKey()),
 		}
 
-		bobConn, err := apissh.Dial(t.Context(), "tcp", f.ssh.srvAddress, bobCfg)
+		bobConn, err := tracessh.Dial(t.Context(), "tcp", f.ssh.srvAddress, bobCfg)
 		require.NoError(t, err)
 		defer bobConn.Close()
 
