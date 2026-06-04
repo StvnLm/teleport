@@ -934,7 +934,7 @@ func main() {
 	case "hcl":
 		err = convertAllYAMLToHCL(os.Stdout, os.Stdin)
 	default:
-		fmt.Fprintf(os.Stderr, `The format flag must be hcl or kube`)
+		fmt.Fprintf(os.Stderr, `The format flag must be hcl or kube. Got: %v`, *format)
 		os.Exit(1)
 	}
 
