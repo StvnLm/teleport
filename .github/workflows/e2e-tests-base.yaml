@@ -50,6 +50,8 @@ jobs:
 
     container:
       image: ghcr.io/gravitational/teleport-buildbox:teleport19
+      env:
+        GOWORK: off
 
     steps:
       - name: Checkout OSS
