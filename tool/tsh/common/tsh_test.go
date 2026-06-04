@@ -1593,13 +1593,11 @@ func TestSSHOnMultipleNodes(t *testing.T) {
 
 	hasNodes := func(asrv *auth.Server, hostIDs ...string) func() bool {
 		return func() bool {
-			nodes, err := asrv.GetNodes(ctx, apidefaults.Namespace)
-			if err != nil {
-				return false
-			}
-
 			foundCount := 0
-			for _, node := range nodes {
+			for node, err := range asrv.UnifiedResourceCache.Nodes(ctx, services.UnifiedResourcesIterateParams{}) {
+				if err != nil {
+					return false
+				}
 				if slices.Contains(hostIDs, node.GetName()) {
 					foundCount++
 				}
@@ -2155,11 +2153,6 @@ func TestSSHOnMultipleNodes(t *testing.T) {
 			// Clear counter before each ssh command,
 			// so we can assert how many times sign was called.
 			device.SetCounter(0)
-
-			// Sleep before attempting to access the nodes to give them time to show
-			// up on the server, otherwise a `no target host specified` error is returned.
-			// 400ms was the lowest sleep that consistently fixed the test.
-			time.Sleep(400 * time.Millisecond)
 
 			args := []string{"ssh", "-d", "--insecure"}
 			if tt.headless {
